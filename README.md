@@ -1,4 +1,4 @@
-# Scary Story Channel
+# Scary Stories
 
 Makes one original scary-story **YouTube Short** a day and uploads it:
 
