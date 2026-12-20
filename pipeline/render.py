@@ -107,7 +107,7 @@ def render_video(narration: Path, captions: list[dict], story: dict, workdir: Pa
         f"eq=brightness=-0.1:contrast=1.5:saturation=0,{color},"
         # Slow 'breathing' of the light, plus film grain and a dark vignette.
         f"eq=brightness='-0.04+0.03*sin(2*PI*t/7)':eval=frame,"
-        f"noise=alls=9:allf=t,vignette=angle=PI/3.2,"
+        f"noise=alls=5:allf=t,vignette=angle=PI/3.2,"
         f"subtitles={subs}:fontsdir=/usr/share/fonts/truetype/dejavu,"
         f"fade=t=out:st={total - 1.2:.2f}:d=1.2,format=yuv420p[v]"
     )
@@ -126,7 +126,7 @@ def render_video(narration: Path, captions: list[dict], story: dict, workdir: Pa
     script.write_text(video + ";\n" + audio)
     _run(["-loop", "1", "-i", str(fog_a), "-loop", "1", "-i", str(fog_b), "-i", str(narration),
           "-filter_complex_script", str(script), "-map", "[v]", "-map", "[a]",
-          "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-          "-tune", "grain", "-r", str(FPS), "-c:a", "aac", "-b:a", "192k",
+          "-t", f"{total:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "8M", "-bufsize", "16M",
+          "-r", str(FPS), "-c:a", "aac", "-b:a", "192k",
           "-movflags", "+faststart", str(out_path)])
     return out_path
