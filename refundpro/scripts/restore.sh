@@ -83,10 +83,10 @@ else
 fi
 
 echo "• checking audit chain"
-psql "$DATABASE_URL" -At -X <<'SQL' || echo "  (run Audit Logs -> Verify chain in the application)"
+psql "$DATABASE_URL" -At -X <<'SQL' || echo "  (open Audit Logs in the application and check the tamper check)"
 select set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'aal', 'aal2',
   'sub', (select p.id from public.profiles p join public.roles r on r.id = p.role_id
            where r.key = 'super_admin' and p.status = 'active' order by p.created_at limit 1))::text, false) \gset
 select 'audit chain: ' || coalesce('BROKEN at entry ' || public.verify_audit_chain()::text, 'intact');
 SQL
-echo "✔ restore complete. Sign in and run Audit Logs -> Verify chain."
+echo "✔ restore complete. Sign in and open Audit Logs: it must show "Tamper check passed"."

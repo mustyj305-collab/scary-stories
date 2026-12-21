@@ -1,0 +1,15 @@
+<!-- Supabase Auth e-mail template (recovery). Links use token_hash so that the
+     server-side /auth/callback route can verify them (works for links sent by
+     an administrator, which the PKCE flow cannot). -->
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#0B1F3A">
+  <div style="background:#0B1F3A;color:#fff;padding:16px 20px;border-radius:8px 8px 0 0;font-weight:bold">RefundPro</div>
+  <div style="border:1px solid #e5e7eb;border-top:0;padding:20px;border-radius:0 0 8px 8px">
+    <h2 style="margin:0 0 12px;font-size:18px">Reset your RefundPro password</h2>
+    <p style="font-size:14px;line-height:1.5">A password reset was requested for your RefundPro account. If this was not you, ignore this e-mail and tell your administrator.</p>
+    <p style="margin:24px 0">
+      <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=recovery"
+         style="background:#059669;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:bold">Choose a new password</a>
+    </p>
+    <p style="font-size:12px;color:#6b7280">This link can be used once and expires soon. RefundPro staff will never ask for your password.</p>
+  </div>
+</div>
