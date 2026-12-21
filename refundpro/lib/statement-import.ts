@@ -43,7 +43,12 @@ function valid(iso: string) { const d = new Date(iso + 'T00:00:00Z'); return !is
 
 function money(v: unknown): number | null {
   if (v === null || v === undefined || v === '') return null;
-  if (typeof v === 'number') return Math.round(v * 100);
+  if (typeof v === 'number') {
+    if (!Number.isFinite(v)) return null;
+    // Spreadsheet cells arrive as doubles; take the shortest decimal form so 1234.56 stays exact.
+    const str = String(v);
+    return /^-?\d+(\.\d{1,2})?$/.test(str) ? parseNaira(str) : Math.round(v * 100);
+  }
   let s = String(v).trim();
   const neg = /^\(.*\)$/.test(s) || /^-/.test(s) || /\bdr\b/i.test(s);
   s = s.replace(/[()]/g, '').replace(/\b(cr|dr)\b/gi, '').replace(/^-/, '').trim();
