@@ -118,6 +118,7 @@ begin
   delete from public.ledger_entries;
   delete from public.transactions;
   delete from public.reconciliations; delete from public.bank_statement_lines; delete from public.bank_statements;
+  update public.bank_accounts set ledger_account_id = null;
   delete from public.ledger_accounts where bank_account_id is not null;
   delete from public.bank_accounts;
   delete from public.workflow_history; delete from public.application_stages;
