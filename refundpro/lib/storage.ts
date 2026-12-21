@@ -64,3 +64,35 @@ export async function maybeUpload(fd: FormData, field: string, opts: Omit<Parame
   if (!(f instanceof File) || f.size === 0) return null;
   return uploadDocument({ ...opts, file: f });
 }
+
+/** Upload a new version of an existing document (the previous versions stay immutable). */
+export async function uploadNewVersion(documentId: string, file: File): Promise<number> {
+  const { mime } = validateFile(file);
+  const supabase = await createClient();
+  const admin = createAdminClient();
+  const { data: doc } = await supabase.from('documents').select('id, company_id, current_version').eq('id', documentId).single();
+  if (!doc) throw new Error('Document not found');
+  const version = doc.current_version + 1;
+  const path = `${doc.company_id ?? 'general'}/${randomUUID()}/${safeName(file.name)}`;
+  const up = await admin.storage.from(BUCKET).upload(path, file, { contentType: mime, upsert: false });
+  if (up.error) throw new Error(`Upload failed: ${up.error.message}`);
+  const { data: { user } } = await supabase.auth.getUser();
+  const v = await supabase.from('document_versions').insert({ document_id: documentId, version, storage_path: path, size_bytes: file.size, mime_type: mime, uploaded_by: user?.id });
+  if (v.error) { await admin.storage.from(BUCKET).remove([path]); throw new Error(v.error.message); }
+  const u = await supabase.from('documents').update({ current_version: version, storage_path: path, size_bytes: file.size, mime_type: mime }).eq('id', documentId);
+  if (u.error) throw new Error(u.error.message);
+  await supabase.from('document_events').insert({ document_id: documentId, event: 'new_version', actor_id: user?.id, details: { version, size: file.size } });
+  return version;
+}
+
+/** Stream an object from private storage (server only). */
+export async function readObject(path: string): Promise<Blob> {
+  const { data, error } = await createAdminClient().storage.from(BUCKET).download(path);
+  if (error || !data) throw new Error('File not found in storage');
+  return data;
+}
+
+export function contentDisposition(kind: 'inline' | 'attachment', name: string) {
+  const ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, "'");
+  return `${kind}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+}
