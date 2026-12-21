@@ -17,6 +17,7 @@ export function TaskQuickForm({ companyId, applicationId, staff, companies }: { 
       <Field label="Due date" name="due_date"><input id="due_date" name="due_date" type="date" className="input" /></Field>
       <Field label="Reminder" name="reminder_at"><input id="reminder_at" name="reminder_at" type="datetime-local" className="input" /></Field>
       <Field label="Repeats" name="recurrence"><select id="recurrence" name="recurrence" className="input"><option value="none">No</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></Field>
+      <Field label="Supporting documents" name="documents" className="sm:col-span-2"><input id="documents" name="documents" type="file" multiple className="input" /></Field>
       <div className="sm:col-span-2"><SubmitButton>Create task</SubmitButton></div>
     </ActionForm>
   );
