@@ -5,6 +5,8 @@ export const metadata: Metadata = {
   title: { default: 'RefundPro', template: '%s · RefundPro' },
   description: 'Tax Refund Management & Financial Tracking System',
   manifest: '/manifest.webmanifest',
+  icons: { icon: '/icons/icon.svg', apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'RefundPro', statusBarStyle: 'black-translucent' },
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: '#0B1F3A', width: 'device-width', initialScale: 1 };

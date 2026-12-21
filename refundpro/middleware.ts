@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { rateLimit } from '@/lib/ratelimit';
 
-const PUBLIC_PATHS = ['/login', '/auth', '/api/share', '/api/cron', '/manifest.webmanifest', '/sw.js', '/icons', '/forbidden'];
+const PUBLIC_PATHS = ['/login', '/auth', '/api/share', '/api/cron', '/manifest.webmanifest', '/sw.js', '/offline.html', '/icons', '/forbidden'];
 
 export async function middleware(request: NextRequest) {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';

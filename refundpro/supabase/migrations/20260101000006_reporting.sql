@@ -513,6 +513,7 @@ create or replace function public.run_scheduled_jobs()
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare v_today date := (now() at time zone 'Africa/Lagos')::date;
         v_esc int := coalesce((select (value->>'task_overdue_escalation_days')::int from public.system_settings where key = 'escalation'), 2);
+        v_doc_days int := coalesce((select (value->>'document_expiry_days')::int from public.system_settings where key = 'notifications'), 30);
         n_rem int := 0; n_task int := 0; n_esc int := 0; n_sla int := 0; n_doc int := 0; n_next int := 0;
 begin
   -- personal reminders
@@ -582,9 +583,9 @@ begin
                     and n.kind = 'reminder' and n.created_at::date = current_date);
   get diagnostics n_next = row_count;
 
-  -- documents expiring within 30 days
+  -- documents expiring within the configured window (default 30 days)
   with ex as (update public.documents d set expiry_notified_at = now()
-              where d.expires_on is not null and d.expires_on <= v_today + 30 and d.expiry_notified_at is null and d.deleted_at is null
+              where d.expires_on is not null and d.expires_on <= v_today + v_doc_days and d.expiry_notified_at is null and d.deleted_at is null
               returning d.*)
   insert into public.notifications (user_id, kind, title, body, link)
   select uploaded_by, 'document', 'Document expiring: ' || name, 'Expires ' || to_char(expires_on,'DD/MM/YYYY'), '/documents?doc=' || id

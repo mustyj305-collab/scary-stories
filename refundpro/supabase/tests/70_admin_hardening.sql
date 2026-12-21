@@ -50,3 +50,10 @@ do $q$ begin perform test.eq(public.has_perm('export'), false, 'explicit deny ov
 select test.login(:SA);
 delete from public.user_permissions where user_id = '00000000-0000-0000-0000-00000000000e' and permission_key = 'export';
 select test.logout();
+
+-- Production cannot be relabelled as demo from the application, even by the Super Admin
+select test.login(:SA);
+update public.system_settings set value = '"demo"' where key = 'environment';
+do $q$ begin perform test.eq((select value #>> '{}' from public.system_settings where key = 'environment'), 'production', 'environment locked'); end $q$;
+select test.expect_error($$select public.admin_clear_demo_data()$$, 'permission denied|demo');
+select test.logout();

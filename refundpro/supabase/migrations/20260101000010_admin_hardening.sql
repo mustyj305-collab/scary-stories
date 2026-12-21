@@ -83,3 +83,10 @@ drop policy if exists user_permissions_write on public.user_permissions;
 create policy user_permissions_write on public.user_permissions for all to authenticated
   using (public.has_perm('manage_users') and (public.is_super_admin() or (user_id <> auth.uid() and permission_key <> 'view_confidential_finance')))
   with check (public.has_perm('manage_users') and (public.is_super_admin() or (user_id <> auth.uid() and permission_key <> 'view_confidential_finance')));
+
+-- The environment flag (production / demo) is set only at deployment (service role), never from the app,
+-- so nobody can relabel production as "demo" in order to clear it.
+drop policy if exists settings_write on public.system_settings;
+create policy settings_write on public.system_settings for all to authenticated
+  using (public.has_perm('manage_settings') and key not in ('super_admin_email', 'environment'))
+  with check (public.has_perm('manage_settings') and key not in ('super_admin_email', 'environment'));
