@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { @apply bg-canvas text-slate-800 antialiased dark:bg-navy-900 dark:text-slate-100; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-navy-600 dark:bg-navy-800; }
+  .card-pad { @apply p-4 sm:p-5; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald/60 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-navy text-white hover:bg-navy-600 dark:bg-emerald dark:hover:bg-emerald/90; }
+  .btn-success { @apply btn bg-emerald text-white hover:bg-emerald/90; }
+  .btn-danger { @apply btn bg-danger text-white hover:bg-danger/90; }
+  .btn-outline { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50
+                 dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200 dark:hover:bg-navy-700; }
+  .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-navy-700; }
+  .btn-sm { @apply px-2.5 py-1.5 text-xs; }
+  .input { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400
+           focus:border-emerald focus:outline-none focus:ring-2 focus:ring-emerald/30
+           dark:border-navy-600 dark:bg-navy-900 dark:text-slate-100; }
+  .label { @apply mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400; }
+  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium; }
+  .table { @apply w-full border-collapse text-sm; }
+  .table th { @apply sticky top-0 z-10 whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-semibold uppercase
+              tracking-wide text-slate-500 dark:border-navy-600 dark:bg-navy-700 dark:text-slate-300; }
+  .table td { @apply border-b border-slate-100 px-3 py-2 align-top dark:border-navy-700; }
+  .table tbody tr:hover { @apply bg-slate-50/70 dark:bg-navy-700/40; }
+  .num { @apply whitespace-nowrap text-right tabular-nums; }
+  .link { @apply font-medium text-emerald hover:underline; }
+}
+
+/* Privacy mode: mask financial amounts on screen */
+html.privacy .money { filter: blur(7px); user-select: none; }
+html.privacy .money:hover { filter: blur(7px); }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .card { box-shadow: none; border-color: #ddd; }
+  @page { size: A4 landscape; margin: 12mm; }
+}
+
+/* Chart palette (validated categorical order; light & dark steps) */
+:root { --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+        --chart-grid:#e5e7eb; --chart-text:#64748b; --chart-surface:#ffffff; }
+html.dark { --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+        --chart-grid:#1f3a63; --chart-text:#94a3b8; --chart-surface:#0B1F3A; }
