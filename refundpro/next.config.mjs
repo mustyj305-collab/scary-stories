@@ -12,6 +12,8 @@ const nextConfig = {
   reactStrictMode: true,
   serverExternalPackages: ['exceljs', 'nodemailer', 'jspdf', 'jspdf-autotable'],
   experimental: { serverActions: { bodySizeLimit: '55mb' } },
+  // fonts embedded into generated PDFs (DejaVu Sans covers the Naira sign)
+  outputFileTracingIncludes: { '/api/reports': ['./assets/fonts/**'] },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
