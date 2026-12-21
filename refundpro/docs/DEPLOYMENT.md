@@ -62,7 +62,7 @@ openssl rand -hex 32                                                           #
 2. Framework preset: Next.js. Build command `npm run build`, Node.js 22.
 3. Add the environment variables above for **Production**. Use different values for Preview, pointed at the staging project.
 4. Deploy, then add your custom domain and make sure the Supabase Site URL and redirect URL match it.
-5. **Scheduled jobs.** `vercel.json` calls `GET /api/cron` every 15 minutes. That run handles reminders, overdue and stage-escalation alerts, document expiry, e-mail delivery and the daily 07:00 digest. Vercel sends `Authorization: Bearer $CRON_SECRET` automatically.
+5. **Scheduled jobs.** The database runs reminders and alerts every 15 minutes with pg_cron. `vercel.json` calls `GET /api/cron` once a day at 07:00 Lagos time (the most the Hobby plan allows), which also sends queued e-mails; for faster e-mail delivery set it to `*/15 * * * *` on Pro, or use an external scheduler. That run handles reminders, overdue and stage-escalation alerts, document expiry, e-mail delivery and the daily 07:00 digest. Vercel sends `Authorization: Bearer $CRON_SECRET` automatically.
    - The Hobby plan runs crons at most once a day. On Hobby, either upgrade to Pro or use any external scheduler (GitHub Actions, cron-job.org, a server crontab) that calls:
      ```bash
      curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://refundpro.example.com/api/cron
