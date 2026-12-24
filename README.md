@@ -9,6 +9,9 @@ Makes one original scary-story **YouTube Short** a day and uploads it:
 4. `pipeline/youtube.py` uploads it as **private**, scheduled to go public
    6 hours later, marked as containing AI-generated content.
    You can review or cancel it in YouTube Studio in the meantime.
+   Set `PUBLISH_HOUR_UTC` (0–23) to have it go public at a fixed best hour instead.
+5. `pipeline/report.py` runs first each morning and writes `reports/<date>.md`:
+   what popped, what flopped, which subgenres work, and what to make next.
 
 Needs only Python 3 and ffmpeg. No Python packages.
 
@@ -41,6 +44,7 @@ Don't paste them into a chat.
 python3 pipeline/make_video.py stories/2026-12-20.json --no-upload               # render only
 python3 pipeline/make_video.py stories/2026-12-20.json --test-voice --no-upload  # offline robot voice
 python3 pipeline/make_video.py stories/2026-12-20.json                           # render + upload
+python3 pipeline/report.py                                                       # morning report
 ```
 Voice settings can be overridden with `TTS_VOICE` (default `en-US-Neural2-D`),
 `TTS_RATE` and `TTS_PITCH`.

@@ -15,7 +15,9 @@ import urllib.parse
 import urllib.request
 import webbrowser
 
-SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+# upload: post the daily Short. readonly: read view counts for pipeline/report.py.
+SCOPE = ("https://www.googleapis.com/auth/youtube.upload "
+         "https://www.googleapis.com/auth/youtube.readonly")
 PORT = 8765
 
 

@@ -7,6 +7,7 @@
 import argparse
 import hashlib
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -35,6 +36,10 @@ def main() -> None:
     ap.add_argument("--no-upload", action="store_true")
     ap.add_argument("--test-voice", action="store_true", help="offline espeak voice, for testing")
     ap.add_argument("--publish-delay-hours", type=float, default=6.0)
+    ap.add_argument("--publish-hour-utc", type=int,
+                    default=int(os.environ["PUBLISH_HOUR_UTC"]) if os.environ.get("PUBLISH_HOUR_UTC") else None,
+                    help="go public at this hour (UTC, 0-23), at least the delay from now; "
+                         "default: env PUBLISH_HOUR_UTC, else just the delay")
     args = ap.parse_args()
 
     story = json.loads(args.story.read_text())
@@ -53,10 +58,11 @@ def main() -> None:
     if args.no_upload:
         return
     from youtube import upload
-    video_id = upload(video, story, args.publish_delay_hours)
+    video_id = upload(video, story, args.publish_delay_hours, args.publish_hour_utc)
     history = json.loads(HISTORY.read_text()) if HISTORY.exists() else []
     history.append({"date": str(date.today()), "file": args.story.name,
-                    "title": story["title"], "video_id": video_id})
+                    "title": story["title"], "subgenre": story.get("subgenre", ""),
+                    "hook": story["story"][0], "video_id": video_id})
     HISTORY.write_text(json.dumps(history, indent=2) + "\n")
 
 

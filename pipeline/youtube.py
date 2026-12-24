@@ -38,9 +38,20 @@ def access_token() -> str:
         raise SystemExit(f"Token refresh failed: {e.code} {detail}")
 
 
-def upload(video: Path, story: dict, publish_delay_hours: float) -> str:
+def publish_time(delay_hours: float, hour_utc: int | None = None) -> datetime:
+    """When the video goes public: delay_hours from now, or, with hour_utc,
+    the first hh:00 UTC that is at least delay_hours away (so the review window stays)."""
+    earliest = datetime.now(timezone.utc) + timedelta(hours=delay_hours)
+    if hour_utc is None:
+        return earliest
+    t = earliest.replace(hour=hour_utc, minute=0, second=0, microsecond=0)
+    return t if t >= earliest else t + timedelta(days=1)
+
+
+def upload(video: Path, story: dict, publish_delay_hours: float,
+           publish_hour_utc: int | None = None) -> str:
     token = access_token()
-    publish_at = (datetime.now(timezone.utc) + timedelta(hours=publish_delay_hours)) \
+    publish_at = publish_time(publish_delay_hours, publish_hour_utc) \
         .replace(microsecond=0).isoformat().replace("+00:00", "Z")
     description = story["description"]
     if "#shorts" not in description.lower():
